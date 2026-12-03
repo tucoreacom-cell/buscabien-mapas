@@ -1,0 +1,4 @@
+{
+  "bogota": { "osm": 1387968, "zoneLevel": 8, "stripName": "^Localidad " },
+  "bucaramanga": { "osm": 1423498, "zoneLevel": 8, "stripName": "^Comuna \\d+ - ", "alias": { "oriental": "centro-oriental" } }
+}
