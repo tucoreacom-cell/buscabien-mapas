@@ -1,4 +1,16 @@
 {
-  "bogota": { "osm": 1387968, "zoneLevel": 8, "stripName": "^Localidad " },
-  "bucaramanga": { "osm": 1423498, "zoneLevel": 8, "stripName": "^Comuna \\d+ - ", "alias": { "oriental": "centro-oriental" } }
+  "bogota": { "osm": 1387968, "zoneLevels": [8], "stripName": "^Localidad ", "include": "^Localidad " },
+  "bucaramanga": { "osm": 1423498, "zoneLevels": [8], "stripName": "^Comuna \\d+ - ", "alias": { "oriental": "centro-oriental" } },
+  "medellin": { "osm": 1343264, "zoneLevels": [8, 7], "stripName": "^Comuna \\d+ - ", "include": "^(?!Perímetro)", "alias": { "laureles-estadio": "laureles", "san-sebastian-de-palmitas": "palmitas" } },
+  "cali": { "osm": 1320707, "zoneLevels": [8] },
+  "barranquilla": { "osm": 1335179, "zoneLevels": [8], "stripName": "^Localidad " },
+  "cartagena": { "osm": 1343457, "zoneLevels": [8] },
+  "ibague": { "osm": 1342108, "zoneLevels": [8], "stripName": "^Comuna \\d+ - ", "include": "^Comuna ", "alias": { "ciudadela": "simon-bolivar", "picalena": "picalena-mirolindo" } },
+  "bello": { "osm": 1307262, "zoneLevels": [8] },
+  "itagui": { "osm": 1343279, "zoneLevels": [8] },
+  "chia": { "osm": 10687625, "zoneLevels": [8, 7], "include": "^(?!Casco urbano de Calahorra)", "alias": { "casco-urbano-de-chia": "centro" } },
+  "cajica": { "osm": 11889894, "zoneLevels": [8] },
+  "melgar": { "osm": 1343031, "zoneLevels": [8] },
+  "zipaquira": { "osm": 1356172, "zoneLevels": [8] },
+  "girardot": { "osm": 1353143, "zoneLevels": [8], "include": "^Comuna \\d", "alias": { "comuna-1": "centro", "comuna-2": "sur", "comuna-3": "occidente", "comuna-4": "norte", "comuna-5": "oriente" } }
 }

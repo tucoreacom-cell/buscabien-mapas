@@ -4,12 +4,15 @@
  * pasado a slug, o su alias cuando el sitio la llama distinto.
  */
 import type { CityMapData, ZoneShape } from "~/lib/city-map"
-import { pathOf, projector, simplify } from "./geometry"
+import { pathOf, projector, ringArea, simplify } from "./geometry"
 import { rings, type LatLon, type OsmElement } from "./osm"
 
 export type CityConfig = {
   osm: number
-  zoneLevel: number
+  /** Niveles administrativos de sus zonas: a veces las comunas y los corregimientos van en niveles distintos. */
+  zoneLevels: number[]
+  /** Solo cuentan como zona las divisiones cuyo nombre en OSM cumple esta expresión (en ese nivel hay otras). */
+  include?: string
   /** Prefijo que OSM pone al nombre de cada zona (por ejemplo, `^Localidad `). */
   stripName?: string
   /** Nombre de OSM pasado a slug → slug del sitio, cuando no coinciden. */
@@ -32,12 +35,14 @@ export function build(slug: string, config: CityConfig, elements: OsmElement[]):
   const city = elements.find(e => e.type === "relation" && e.id === config.osm)
   if (!city) throw new Error(`OSM no devolvió la relación ${config.osm} de ${slug}`)
   const strip = new RegExp(config.stripName ?? "^$")
+  const include = new RegExp(config.include ?? "")
   const areas = elements
     .filter(
       e =>
         e.type === "relation" &&
         e.id !== config.osm &&
-        e.tags?.admin_level === String(config.zoneLevel),
+        config.zoneLevels.map(String).includes(e.tags?.admin_level ?? "") &&
+        include.test(e.tags?.name ?? ""),
     )
     .map(e => {
       const key = slugify((e.tags?.name ?? "").replace(strip, ""))
@@ -45,8 +50,11 @@ export function build(slug: string, config: CityConfig, elements: OsmElement[]):
     })
     .filter(z => z.slug && z.rings.length)
 
-  // Cabe la ciudad entera, con sus zonas rurales: `projector` la gira hasta que quepa.
-  const cityRings = rings(city)
+  // Cabe la ciudad entera, con sus zonas rurales: `projector` la gira hasta que quepa. Las islas de menos del 1 %
+  // del área mayor (las de San Bernardo, a 100 km de Cartagena) la encogerían hasta perderla: no se dibujan.
+  const all = rings(city)
+  const largest = Math.max(...all.map(ringArea))
+  const cityRings = all.filter(ring => ringArea(ring) >= largest * 0.01)
   const project = projector(cityRings.flat(), WIDTH, HEIGHT, MARGIN)
   const toPixels = (lines: LatLon[][], tolerance: number) =>
     lines.map(l => simplify(l.map(project), tolerance))

@@ -1,6 +1,6 @@
 /**
  * Genera el mapa del hero de una ciudad desde OpenStreetMap: bun scripts/city-map/generate.ts <ciudad>...
- * Una ciudad es solo su entrada en `cities.json` (la relación de OSM y el nivel de sus zonas), nunca código.
+ * Una ciudad es solo su entrada en `cities.json` (la relación de OSM y los niveles de sus zonas), nunca código.
  * Escribe `config/city-maps/<ciudad>.json` y rehace su índice (`index.ts`, el que lee el sitio) con los mapas que
  * haya. Datos © colaboradores de OpenStreetMap (ODbL): el mapa lleva el crédito.
  */
@@ -16,7 +16,7 @@ for (const slug of process.argv.slice(2)) {
     throw new Error(
       `${slug} no está en scripts/city-map/cities.json. Ciudades: ${Object.keys(configs).join(", ")}`,
     )
-  const map = build(slug, config, await download(config.osm, config.zoneLevel))
+  const map = build(slug, config, await download(config.osm, config.zoneLevels))
   const json = JSON.stringify(map)
   writeFileSync(`config/city-maps/${slug}.json`, `${json}\n`)
   console.log(

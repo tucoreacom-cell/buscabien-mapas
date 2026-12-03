@@ -8,7 +8,7 @@ Datos © colaboradores de OpenStreetMap, bajo la [Open Database License (ODbL)](
 
 ## Método
 
-1. **Descarga** (`osm.ts`): una consulta a Overpass por ciudad, con el ID de su relación y el nivel administrativo de sus zonas (`cities.json`). Las vías de cada relación se unen por sus extremos en anillos.
+1. **Descarga** (`osm.ts`): una consulta a Overpass por ciudad, con el ID de su relación y los niveles administrativos de sus zonas (`cities.json`: `zoneLevels`; `include` deja fuera las divisiones de esos niveles que no son zonas). Las vías de cada relación se unen por sus extremos en anillos; los de la ciudad de menos del 1 % del área del mayor (islas lejanas, que la encogerían en el lienzo) no se dibujan.
 2. **Proyección** (`geometry.ts`, `projector`): la longitud se corrige por el coseno de la latitud media; la ciudad gira en pasos de 5° hasta ±90° y se queda en el ángulo en que se ve más grande (otro ángulo gana solo si es un 5 % mayor); después se inclina en vista isométrica 2:1 y se encaja con un margen del 8 %.
 3. **Simplificación** (`simplify`): Douglas-Peucker en píxeles del lienzo, 0,7 px para el contorno de la ciudad y 0,5 px para las zonas (`build.ts`).
 4. **Salida** (`build.ts`, `pathOf`): trazos SVG con coordenadas enteras. Cada zona lleva el slug de su nombre en OSM, sin el prefijo de `stripName` o cambiado por su `alias`, y su caja `[x0, y0, x1, y1]`.

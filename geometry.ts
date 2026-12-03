@@ -40,6 +40,14 @@ export function projector(frame: LatLon[], width: number, height: number, margin
   }
 }
 
+/** Área de un anillo en grados², solo para compararlo con otros (fórmula del cordón). */
+export function ringArea(ring: LatLon[]): number {
+  let sum = 0
+  for (let i = 0; i < ring.length - 1; i++)
+    sum += ring[i].lon * ring[i + 1].lat - ring[i + 1].lon * ring[i].lat
+  return Math.abs(sum / 2)
+}
+
 /** Douglas-Peucker: quita los puntos que se apartan menos de `tolerance` píxeles de la línea. */
 export function simplify(points: Point[], tolerance: number): Point[] {
   if (points.length < 3) return points

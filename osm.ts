@@ -14,16 +14,16 @@ export type OsmElement = {
 
 const ENDPOINT = "https://overpass-api.de/api/interpreter"
 
-/** La ciudad por su ID de relación (clave estable, no su nombre) y sus divisiones de un nivel administrativo. */
-const query = (osm: number, zoneLevel: number) =>
-  `[out:json][timeout:180];rel(${osm})->.city;.city map_to_area->.a;(.city;rel(area.a)["boundary"="administrative"]["admin_level"="${zoneLevel}"];);out geom;`
+/** La ciudad por su ID de relación (clave estable, no su nombre) y sus divisiones de esos niveles administrativos. */
+const query = (osm: number, levels: number[]) =>
+  `[out:json][timeout:180];rel(${osm})->.city;.city map_to_area->.a;(.city;rel(area.a)["boundary"="administrative"]["admin_level"~"^(${levels.join("|")})$"];);out geom;`
 
-export async function download(osm: number, zoneLevel: number): Promise<OsmElement[]> {
-  const file = join(tmpdir(), `buscabien-osm-${osm}-${zoneLevel}.json`)
+export async function download(osm: number, levels: number[]): Promise<OsmElement[]> {
+  const file = join(tmpdir(), `buscabien-osm-${osm}-${levels.join("-")}.json`)
   if (!existsSync(file)) {
     const response = await fetch(ENDPOINT, {
       method: "POST",
-      body: new URLSearchParams({ data: query(osm, zoneLevel) }),
+      body: new URLSearchParams({ data: query(osm, levels) }),
       headers: { "User-Agent": "city-map-generator/1.0" },
     })
     if (!response.ok)
